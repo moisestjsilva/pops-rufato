@@ -286,41 +286,49 @@ export const POPViewer: React.FC<POPViewerProps> = ({
         {/* Structured Sections */}
         <div className="space-y-6 text-xs sm:text-sm leading-relaxed text-slate-800">
           {/* Section 1 */}
-          <div>
-            <h3 className="font-extrabold text-blue-900 text-sm sm:text-base border-b-2 border-blue-900 pb-1 mb-2">
-              1. OBJETIVO
-            </h3>
-            <p className="whitespace-pre-line text-slate-700">{content.objective}</p>
-          </div>
+          {content.objective && content.objective.trim() !== '' && content.objective !== 'Sem objetivo cadastrado.' && (
+            <div>
+              <h3 className="font-extrabold text-blue-900 text-sm sm:text-base border-b-2 border-blue-900 pb-1 mb-2">
+                OBJETIVO
+              </h3>
+              <p className="whitespace-pre-line text-slate-700">{content.objective}</p>
+            </div>
+          )}
 
           {/* Section 2 */}
-          <div>
-            <h3 className="font-extrabold text-blue-900 text-sm sm:text-base border-b-2 border-blue-900 pb-1 mb-2">
-              2. APLICAÇÃO
-            </h3>
-            <p className="whitespace-pre-line text-slate-700">{content.application}</p>
-          </div>
+          {content.application && content.application.trim() !== '' && content.application !== 'Sem aplicação declarada.' && (
+            <div>
+              <h3 className="font-extrabold text-blue-900 text-sm sm:text-base border-b-2 border-blue-900 pb-1 mb-2">
+                APLICAÇÃO
+              </h3>
+              <p className="whitespace-pre-line text-slate-700">{content.application}</p>
+            </div>
+          )}
 
           {/* Section 3 */}
-          <div>
-            <h3 className="font-extrabold text-blue-900 text-sm sm:text-base border-b-2 border-blue-900 pb-1 mb-2">
-              3. RESPONSABILIDADES
-            </h3>
-            <p className="whitespace-pre-line text-slate-700">{content.responsibilities}</p>
-          </div>
+          {content.responsibilities && content.responsibilities.trim() !== '' && content.responsibilities !== 'Sem responsabilidades declaradas.' && (
+            <div>
+              <h3 className="font-extrabold text-blue-900 text-sm sm:text-base border-b-2 border-blue-900 pb-1 mb-2">
+                RESPONSABILIDADES
+              </h3>
+              <p className="whitespace-pre-line text-slate-700">{content.responsibilities}</p>
+            </div>
+          )}
 
           {/* Section 4 */}
-          <div>
-            <h3 className="font-extrabold text-blue-900 text-sm sm:text-base border-b-2 border-blue-900 pb-1 mb-2">
-              4. MATERIAIS E EQUIPAMENTOS
-            </h3>
-            <p className="whitespace-pre-line text-slate-700">{content.materials}</p>
-          </div>
+          {content.materials && content.materials.trim() !== '' && content.materials !== 'Nenhum material cadastrado.' && (
+            <div>
+              <h3 className="font-extrabold text-blue-900 text-sm sm:text-base border-b-2 border-blue-900 pb-1 mb-2">
+                MATERIAIS E EQUIPAMENTOS
+              </h3>
+              <p className="whitespace-pre-line text-slate-700">{content.materials}</p>
+            </div>
+          )}
 
           {/* Section 5 - Procedimento em Passos */}
           <div>
             <h3 className="font-extrabold text-blue-900 text-sm sm:text-base border-b-2 border-blue-900 pb-1 mb-3 flex items-center justify-between flex-wrap gap-2">
-              <span>5. PROCEDIMENTO DE EXECUÇÃO</span>
+              <span>PASSO A PASSO DO PROCEDIMENTO</span>
               {content.steps && content.steps.length > 0 && (
                 <button
                   type="button"
@@ -428,22 +436,26 @@ export const POPViewer: React.FC<POPViewerProps> = ({
           </div>
 
           {/* Section 6 */}
-          <div>
-            <h3 className="font-extrabold text-blue-900 text-sm sm:text-base border-b-2 border-blue-900 pb-1 mb-2">
-              6. CUIDADOS E RISCOS OPERACIONAIS
-            </h3>
-            <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-900">
-              <p className="whitespace-pre-line text-xs font-medium">{content.risks_and_care}</p>
+          {content.risks_and_care && content.risks_and_care.trim() !== '' && content.risks_and_care !== 'Nenhum risco cadastrado.' && (
+            <div>
+              <h3 className="font-extrabold text-blue-900 text-sm sm:text-base border-b-2 border-blue-900 pb-1 mb-2">
+                CUIDADOS E RISCOS OPERACIONAIS
+              </h3>
+              <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-900">
+                <p className="whitespace-pre-line text-xs font-medium">{content.risks_and_care}</p>
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Section 7 */}
-          <div>
-            <h3 className="font-extrabold text-blue-900 text-sm sm:text-base border-b-2 border-blue-900 pb-1 mb-2">
-              7. DOCUMENTOS RELACIONADOS
-            </h3>
-            <p className="whitespace-pre-line text-slate-700">{content.related_documents}</p>
-          </div>
+          {content.related_documents && content.related_documents.trim() !== '' && content.related_documents !== 'Nenhum documento relacionado.' && (
+            <div>
+              <h3 className="font-extrabold text-blue-900 text-sm sm:text-base border-b-2 border-blue-900 pb-1 mb-2">
+                DOCUMENTOS RELACIONADOS
+              </h3>
+              <p className="whitespace-pre-line text-slate-700">{content.related_documents}</p>
+            </div>
+          )}
 
           {/* Section 8 - Anexos e Documentos de Apoio */}
           {((content.attachments && content.attachments.length > 0) || (activeVersion?.attachments && activeVersion.attachments.length > 0)) && (

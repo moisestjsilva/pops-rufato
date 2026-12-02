@@ -3,25 +3,10 @@ import {
   Home, 
   FileText, 
   PlusCircle, 
-  CheckSquare, 
-  Clock, 
   Users, 
-  Briefcase, 
-  Building2, 
-  FileCheck2, 
-  PenTool, 
-  BarChart3, 
-  Grid, 
-  UserCheck2, 
-  PieChart, 
-  Award, 
-  Bell, 
-  History, 
-  Settings, 
   ShieldCheck,
   ChevronDown, 
   ChevronRight,
-  Menu,
   X
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -42,8 +27,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const { userRole, canCreatePOP, isSuperAdmin, isSectorAdmin, allUsersList } = useAuth();
 
   const [openPOPs, setOpenPOPs] = useState(true);
-  const [openPessoas, setOpenPessoas] = useState(false);
-  const [openCompliance, setOpenCompliance] = useState(false);
+  const [openPessoas, setOpenPessoas] = useState(true);
 
   const isLinkActive = (path: string) => currentPath === path;
 
@@ -160,46 +144,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <span>Criar Novo POP</span>
                   </button>
                 )}
-
-                <button
-                  onClick={() => handleNav('/aprovacoes')}
-                  className={subNavItemClass(isLinkActive('/aprovacoes'))}
-                >
-                  <CheckSquare className={subIconClass(isLinkActive('/aprovacoes'))} />
-                  <span>Aprovações</span>
-                </button>
-
-                <button
-                  onClick={() => handleNav('/revisoes')}
-                  className={subNavItemClass(isLinkActive('/revisoes'))}
-                >
-                  <Clock className={subIconClass(isLinkActive('/revisoes'))} />
-                  <span>Controle de Revisões</span>
-                </button>
               </div>
             )}
           </div>
         </div>
 
         {/* Section: Organização & RH */}
-        <div className="space-y-0.5">
-          <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider px-3 pt-2 pb-1">
-            Organização
-          </div>
+        {(isSuperAdmin() || isSectorAdmin() || userRole === 'ADMINISTRADOR' || userRole === 'RH' || userRole === 'GESTOR') && (
+          <div className="space-y-0.5">
+            <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider px-3 pt-2 pb-1">
+              Organização
+            </div>
 
-          {/* Setores */}
-          {(isSuperAdmin() || isSectorAdmin() || userRole === 'ADMINISTRADOR' || userRole === 'GESTOR') && (
-            <button
-              onClick={() => handleNav('/setores')}
-              className={navItemClass(isLinkActive('/setores') || isLinkActive('/pessoas/setores'))}
-            >
-              <Building2 className={iconClass(isLinkActive('/setores') || isLinkActive('/pessoas/setores'))} />
-              <span>Setores da Empresa</span>
-            </button>
-          )}
-
-          {/* Colaboradores & Cargos */}
-          {(isSuperAdmin() || isSectorAdmin() || userRole === 'ADMINISTRADOR' || userRole === 'RH' || userRole === 'GESTOR') && (
+            {/* Colaboradores & Cargos */}
             <div>
               <button
                 onClick={() => setOpenPessoas(!openPessoas)}
@@ -234,114 +191,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                   <button
                     onClick={() => handleNav('/setores')}
-                    className={subNavItemClass(isLinkActive('/setores'))}
+                    className={subNavItemClass(isLinkActive('/setores') || isLinkActive('/pessoas/setores'))}
                   >
                     <span>Setores</span>
                   </button>
                 </div>
               )}
             </div>
-          )}
-
-          {/* Empresas */}
-          {(isSuperAdmin() || userRole === 'ADMINISTRADOR') && (
-            <button
-              onClick={() => handleNav('/empresas')}
-              className={navItemClass(isLinkActive('/empresas'))}
-            >
-              <Building2 className={iconClass(isLinkActive('/empresas'))} />
-              <span>Empresas</span>
-            </button>
-          )}
-
-          {/* Assinaturas */}
-          <button
-            onClick={() => handleNav('/assinaturas')}
-            className={navItemClass(isLinkActive('/assinaturas'))}
-          >
-            <PenTool className={iconClass(isLinkActive('/assinaturas'))} />
-            <span>Assinaturas & Ciências</span>
-          </button>
-        </div>
-
-        {/* Section: Conformidade & Governança */}
-        <div className="space-y-0.5">
-          <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider px-3 pt-2 pb-1">
-            Conformidade
           </div>
-
-          {/* Compliance Group */}
-          <div>
-            <button
-              onClick={() => setOpenCompliance(!openCompliance)}
-              className="w-full group flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
-            >
-              <div className="flex items-center gap-2.5">
-                <BarChart3 className="w-4 h-4 text-slate-400 group-hover:text-slate-600 transition-colors" />
-                <span>Central Compliance</span>
-              </div>
-              {openCompliance ? (
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
-              ) : (
-                <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
-              )}
-            </button>
-
-            {openCompliance && (
-              <div className="mt-1 ml-4 pl-2.5 border-l border-slate-200/80 space-y-0.5">
-                <button
-                  onClick={() => handleNav('/compliance')}
-                  className={subNavItemClass(isLinkActive('/compliance'))}
-                >
-                  <span>Visão Geral</span>
-                </button>
-
-                <button
-                  onClick={() => handleNav('/compliance/matriz')}
-                  className={subNavItemClass(isLinkActive('/compliance/matriz'))}
-                >
-                  <Grid className={subIconClass(isLinkActive('/compliance/matriz'))} />
-                  <span>Matriz Colaborador &times; POP</span>
-                </button>
-
-                <button
-                  onClick={() => handleNav('/compliance/funcionario')}
-                  className={subNavItemClass(isLinkActive('/compliance/funcionario'))}
-                >
-                  <UserCheck2 className={subIconClass(isLinkActive('/compliance/funcionario'))} />
-                  <span>Por Funcionário</span>
-                </button>
-
-                <button
-                  onClick={() => handleNav('/compliance/setor')}
-                  className={subNavItemClass(isLinkActive('/compliance/setor'))}
-                >
-                  <PieChart className={subIconClass(isLinkActive('/compliance/setor'))} />
-                  <span>Por Setor</span>
-                </button>
-
-                <button
-                  onClick={() => handleNav('/compliance/evidencias')}
-                  className={subNavItemClass(isLinkActive('/compliance/evidencias'))}
-                >
-                  <Award className={subIconClass(isLinkActive('/compliance/evidencias'))} />
-                  <span>Relatório de Evidência</span>
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Log de Auditoria */}
-          {(isSuperAdmin() || userRole === 'ADMINISTRADOR' || userRole === 'RH') && (
-            <button
-              onClick={() => handleNav('/auditoria')}
-              className={navItemClass(isLinkActive('/auditoria'))}
-            >
-              <History className={iconClass(isLinkActive('/auditoria'))} />
-              <span>Log de Auditoria</span>
-            </button>
-          )}
-        </div>
+        )}
 
         {/* Section: Sistema */}
         <div className="space-y-0.5">
@@ -362,24 +220,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
               </span>
             )}
           </button>
-
-          {/* Notificações */}
-          <button
-            onClick={() => handleNav('/notificacoes')}
-            className={navItemClass(isLinkActive('/notificacoes'))}
-          >
-            <Bell className={iconClass(isLinkActive('/notificacoes'))} />
-            <span>Notificações</span>
-          </button>
-
-          {/* Configurações */}
-          <button
-            onClick={() => handleNav('/configuracoes')}
-            className={navItemClass(isLinkActive('/configuracoes'))}
-          >
-            <Settings className={iconClass(isLinkActive('/configuracoes'))} />
-            <span>Configurações & GOV.BR</span>
-          </button>
         </div>
       </div>
 
@@ -388,7 +228,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <span className="truncate">Rufato Indústria</span>
         <span className="inline-flex items-center gap-1.5 text-slate-500 font-medium shrink-0">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-          v2.6
+          v3.0
         </span>
       </div>
     </div>
