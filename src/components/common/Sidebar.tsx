@@ -2,8 +2,12 @@ import React, { useState } from 'react';
 import { 
   Home, 
   FileText, 
+  List,
   PlusCircle, 
   Users, 
+  User,
+  Briefcase,
+  Building2,
   ShieldCheck,
   ChevronDown, 
   ChevronRight,
@@ -132,6 +136,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   onClick={() => handleNav('/pops')}
                   className={subNavItemClass(isLinkActive('/pops'))}
                 >
+                  <List className={subIconClass(isLinkActive('/pops'))} />
                   <span>Todos os POPs</span>
                 </button>
 
@@ -179,6 +184,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     onClick={() => handleNav('/pessoas/funcionarios')}
                     className={subNavItemClass(isLinkActive('/pessoas/funcionarios'))}
                   >
+                    <User className={subIconClass(isLinkActive('/pessoas/funcionarios'))} />
                     <span>Funcionários</span>
                   </button>
 
@@ -186,6 +192,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     onClick={() => handleNav('/pessoas/cargos')}
                     className={subNavItemClass(isLinkActive('/pessoas/cargos'))}
                   >
+                    <Briefcase className={subIconClass(isLinkActive('/pessoas/cargos'))} />
                     <span>Cargos</span>
                   </button>
 
@@ -193,6 +200,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     onClick={() => handleNav('/setores')}
                     className={subNavItemClass(isLinkActive('/setores') || isLinkActive('/pessoas/setores'))}
                   >
+                    <Building2 className={subIconClass(isLinkActive('/setores') || isLinkActive('/pessoas/setores'))} />
                     <span>Setores</span>
                   </button>
                 </div>
