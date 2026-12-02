@@ -94,36 +94,32 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
     ? Math.round((totalCompletedAcks / totalRequiredAcks) * 100) 
     : 100;
 
-  // Chart 1: Compliance Rate per Department
-  const deptComplianceData = departments.map(dept => {
-    const deptEmployees = employees.filter(e => e.department_id === dept.id);
-    const deptPops = publishedPOPs.filter(p => p.department_id === dept.id || p.assigned_department_ids?.includes(dept.id));
+  // Quantidade de POPs por Setor (ordenado do maior para o menor)
+  const sectorCountsMap = new Map<string, { id: string; name: string; quantidade: number }>();
 
-    let req = 0;
-    let done = 0;
-
-    deptEmployees.forEach(emp => {
-      deptPops.forEach(pop => {
-        req++;
-        const hasAck = acknowledgements.some(a => a.employee_id === emp.id && a.pop_id === pop.id);
-        if (hasAck) done++;
-      });
-    });
-
-    const rate = req > 0 ? Math.round((done / req) * 100) : 100;
-    return {
-      name: dept.name,
-      taxa: rate,
-      totalPops: deptPops.length
-    };
+  departments.forEach(dept => {
+    sectorCountsMap.set(dept.id, { id: dept.id, name: dept.name, quantidade: 0 });
   });
 
-  // Chart 2: Status Distribution (Pie)
-  const statusPieData = [
-    { name: 'Publicados', value: publicadosCount, color: '#10B981' },
-    { name: 'Em Aprovação', value: aprovacaoCount, color: '#F59E0B' },
-    { name: 'Rascunho/Revisão', value: rascunhosCount, color: '#64748B' },
-  ].filter(d => d.value > 0);
+  filteredPOPs.forEach(pop => {
+    const deptId = pop.department_id || 'sem-setor';
+    const existing = sectorCountsMap.get(deptId);
+    if (existing) {
+      existing.quantidade += 1;
+    } else {
+      sectorCountsMap.set(deptId, {
+        id: deptId,
+        name: pop.department_name || 'Sem Setor',
+        quantidade: 1
+      });
+    }
+  });
+
+  const popsBySectorData = Array.from(sectorCountsMap.values())
+    .filter(item => item.quantidade > 0)
+    .sort((a, b) => b.quantidade - a.quantidade);
+
+  const sectorBarColors = ['#2563EB', '#0EA5E9', '#10B981', '#6366F1', '#8B5CF6', '#F59E0B', '#EC4899', '#14B8A6'];
 
   // My Pending POPs (For Employee/User)
   const myPendingPops = publishedPOPs.filter(pop => {
@@ -343,66 +339,94 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
 
       {/* Interactive Charts Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        {/* Chart 1: Compliance por Setor */}
+        {/* Chart 1: Quantidade de POPs por Setor */}
         <div className="bg-white p-4.5 rounded-xl border border-slate-200/80 shadow-2xs lg:col-span-2 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="font-bold text-slate-900 text-xs">Taxa de Compliance de Ciência por Setor (%)</h3>
-              <p className="text-xs text-slate-500">Percentual de colaboradores treinados e cientificados</p>
+              <h3 className="font-bold text-slate-900 text-xs">Quantidade de POPs por Setor</h3>
+              <p className="text-xs text-slate-500">Total de procedimentos cadastrados em cada setor</p>
             </div>
+            <span className="text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-md border border-blue-200/70">
+              {totalPOPs} POP(s) no total
+            </span>
           </div>
 
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={deptComplianceData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
-                <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748B' }} />
-                <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#64748B' }} />
-                <Tooltip 
-                  formatter={(value: any) => [`${value}%`, 'Taxa de Compliance']}
-                  contentStyle={{ borderRadius: '8px', borderColor: '#E2E8F0', fontSize: '12px' }}
-                />
-                <Bar dataKey="taxa" radius={[4, 4, 0, 0]}>
-                  {deptComplianceData.map((entry, index) => (
-                    <Cell 
-                      key={`cell-${index}`} 
-                      fill={entry.taxa >= 90 ? '#10B981' : entry.taxa >= 70 ? '#F59E0B' : '#EF4444'} 
-                    />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+          {popsBySectorData.length === 0 ? (
+            <div className="h-64 flex items-center justify-center text-xs text-slate-400 bg-slate-50 rounded-xl border border-slate-100">
+              Nenhum procedimento encontrado para os filtros selecionados.
+            </div>
+          ) : (
+            <div className="h-72 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={popsBySectorData} margin={{ top: 10, right: 16, left: -16, bottom: 28 }}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F5F9" />
+                  <XAxis
+                    dataKey="name"
+                    interval={0}
+                    angle={-20}
+                    textAnchor="end"
+                    height={55}
+                    tick={{ fontSize: 11, fill: '#475569' }}
+                  />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748B' }} />
+                  <Tooltip
+                    formatter={(value: any) => [`${value} POP(s)`, 'Quantidade']}
+                    contentStyle={{ borderRadius: '8px', borderColor: '#E2E8F0', fontSize: '12px' }}
+                  />
+                  <Bar dataKey="quantidade" radius={[6, 6, 0, 0]} maxBarSize={56}>
+                    {popsBySectorData.map((_, index) => (
+                      <Cell
+                        key={`cell-${index}`}
+                        fill={sectorBarColors[index % sectorBarColors.length]}
+                      />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
         </div>
 
-        {/* Chart 2: Distribuicao de POPs */}
+        {/* Chart 2: Ranking de POPs por Setor */}
         <div className="bg-white p-4.5 rounded-xl border border-slate-200/80 shadow-2xs space-y-4">
-          <div>
-            <h3 className="font-bold text-slate-900 text-xs">Distribuição por Status</h3>
-            <p className="text-xs text-slate-500">Status dos procedimentos operacionais</p>
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="font-bold text-slate-900 text-xs">Ranking por Setor</h3>
+              <p className="text-xs text-slate-500">Participação de cada setor no total</p>
+            </div>
+            <Building2 className="w-4 h-4 text-slate-400" />
           </div>
 
-          <div className="h-64 w-full flex items-center justify-center">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={statusPieData}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={50}
-                  outerRadius={80}
-                  paddingAngle={4}
-                  dataKey="value"
-                >
-                  {statusPieData.map((entry, index) => (
-                    <Cell key={`pie-cell-${index}`} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip contentStyle={{ borderRadius: '8px', fontSize: '12px' }} />
-                <Legend wrapperStyle={{ fontSize: '11px' }} />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
+          {popsBySectorData.length === 0 ? (
+            <div className="h-64 flex items-center justify-center text-xs text-slate-400 bg-slate-50 rounded-xl border border-slate-100">
+              Sem dados para exibir.
+            </div>
+          ) : (
+            <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
+              {popsBySectorData.map((item, idx) => {
+                const percent = totalPOPs > 0 ? Math.round((item.quantidade / totalPOPs) * 100) : 0;
+                const barColor = sectorBarColors[idx % sectorBarColors.length];
+                return (
+                  <div key={item.id} className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-medium text-slate-800 truncate pr-2" title={item.name}>
+                        {idx + 1}. {item.name}
+                      </span>
+                      <span className="font-bold text-slate-900 shrink-0">
+                        {item.quantidade} <span className="text-[11px] font-normal text-slate-500">({percent}%)</span>
+                      </span>
+                    </div>
+                    <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                      <div
+                        className="h-2 rounded-full transition-all duration-300"
+                        style={{ width: `${Math.max(percent, 4)}%`, backgroundColor: barColor }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
     </div>
